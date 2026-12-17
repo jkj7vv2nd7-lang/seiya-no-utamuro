@@ -1,0 +1,2150 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="pillowfort:mobile-ready">
+  <meta name="description" content="深夜の書斎で百人一首を静かに味わう鑑賞アプリ「静夜の歌室」。行灯の灯りと夜の環境音、五・七・五・七・七の朗詠、古地図風の歌枕めぐりとともに一首ずつ心ゆくまで向き合えます。">
+  <meta name="theme-color" content="#121926">
+  <meta property="og:title" content="静夜の歌室 — 百人一首・夜半の書斎">
+  <meta property="og:description" content="行灯の灯りと夜の環境音に包まれ、百人一首を一首ずつ静かに味わう深夜の書斎アプリ。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://jkj7vv2nd7-lang.github.io/seiya-no-utamuro/og.jpg">
+  <meta property="og:locale" content="ja_JP">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="静夜の歌室 — 百人一首・夜半の書斎">
+  <meta name="twitter:description" content="行灯の灯りと夜の環境音に包まれ、百人一首を一首ずつ静かに味わう深夜の書斎アプリ。">
+  <meta name="twitter:image" content="https://jkj7vv2nd7-lang.github.io/seiya-no-utamuro/og.jpg">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121926'/%3E%3Crect x='5' y='5' width='54' height='54' rx='10' fill='none' stroke='%23C2A378' stroke-opacity='0.45' stroke-width='1.5'/%3E%3Ccircle cx='30' cy='30' r='13' fill='%23DFB376' fill-opacity='0.9'/%3E%3Ccircle cx='36' cy='26' r='11' fill='%23121926'/%3E%3Crect x='39' y='39' width='14' height='14' rx='2' fill='none' stroke='%23B96B52' stroke-width='1.5'/%3E%3Ccircle cx='46' cy='46' r='3' fill='%23B96B52'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <title>静夜の歌室 — 百人一首・夜半の書斎</title>
+  <style>
+    :root {
+      --ink-midnight: #121926;
+      --ink-deep: #16181F;
+      --ink-warm: #1C1B19;
+      --gofun: #F3EFE7;
+      --gofun-soft: #E5DFD3;
+      --washi-bright: #F3EFE7;
+      --washi-soft: #E5DFD3;
+      --washi-muted: rgba(229, 223, 211, 0.70);
+      --washi-faint: rgba(229, 223, 211, 0.38);
+      --kuchiba: #C2A378;
+      --kuchiba-deep: #9E825E;
+      --kuchiba-soft: rgba(194, 163, 120, 0.30);
+      --kuchiba-hairline: rgba(194, 163, 120, 0.22);
+      --lantern-amber: #DFB376;
+      --lantern-soft: rgba(223, 179, 118, 0.26);
+      --lantern-hairline: rgba(223, 179, 118, 0.20);
+      --hairline: rgba(229, 223, 211, 0.14);
+      --seal-vermilion: #B96B52;
+
+      /* z-index マップ（背景 < 本文 < 演出 < ナビ < 鑑賞ノート < 歌枕地図 < 栞一覧 < トースト） */
+      --z-bg: 0;
+      --z-grain: 1;
+      --z-frame: 2;
+      --z-content: 10;
+      --z-controls: 12;
+      --z-fx: 15;
+      --z-nav: 20;
+      --z-sheet-note: 30;
+      --z-sheet-map: 34;
+      --z-sheet-bookmarks: 36;
+      --z-toast: 50;
+
+      /* SVG 和紙ノイズ（軽量インライン・画像非依存の微細な紙肌） */
+      --washi-noise-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+      --washi-fiber-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M18 32 Q42 26 68 38 M142 18 Q166 28 194 22 M78 96 Q104 88 128 102 M24 148 Q52 158 80 144 M136 162 Q168 152 198 168 M48 198 Q74 188 102 200' stroke='%23F3EFE7' stroke-opacity='0.26' stroke-width='0.75'/%3E%3Cpath d='M96 44 Q112 62 104 82 M186 76 Q176 104 190 128 M34 86 Q26 112 40 132 M154 114 Q138 134 148 152' stroke='%23C2A378' stroke-opacity='0.24' stroke-width='0.65'/%3E%3C/g%3E%3C/svg%3E");
+
+      --intro-frame: 0;
+      --intro-title: 0;
+      --intro-poem: 0;
+      --intro-controls: 0;
+      --lantern-phase: 0.5;
+      --moon-phase: 0.5;
+
+      --font-mincho: 'Shippori Mincho', 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Hiragino Mincho Pro', 'Noto Serif JP', 'IPA PMincho', 'MS PMincho', serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--ink-midnight);
+      color: var(--gofun);
+      font-family: var(--font-mincho);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #app-root {
+      position: relative;
+      width: 100vw;
+      max-width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--ink-midnight);
+    }
+
+    #atmosphere-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      z-index: var(--z-bg);
+    }
+
+    #sweep-fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+      z-index: var(--z-fx);
+    }
+
+    /* 背景全体に重ねる微細な和紙ノイズ＆楮繊維レイヤー（行灯の息づかいに寄り添う微細な光沢） */
+    .washi-svg-grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: var(--z-grain);
+      opacity: calc(var(--intro-frame) * (0.062 + var(--lantern-phase) * 0.016));
+      background-image: var(--washi-noise-svg), var(--washi-fiber-svg);
+      background-repeat: repeat, repeat;
+      background-size: 180px 180px, 240px 240px;
+      mix-blend-mode: soft-light;
+    }
+
+    /* 布の帳（とばり）：四辺の柔らかな透かし枠 */
+    .veil-frame {
+      position: absolute;
+      inset: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      border: 1px solid rgba(229, 223, 211, 0.08);
+      pointer-events: none;
+      z-index: var(--z-frame);
+      opacity: var(--intro-frame);
+      transition: opacity 0.3s ease;
+    }
+
+    .veil-frame::before {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(194, 163, 120, 0.07);
+    }
+
+    /* 右上セーフゾーン：静かな環境音トグルと戻る導線 */
+    .top-bar {
+      position: absolute;
+      top: max(20px, env(safe-area-inset-top));
+      right: max(22px, env(safe-area-inset-right));
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      max-width: calc(100vw - 32px);
+      z-index: var(--z-nav);
+      opacity: var(--intro-controls);
+    }
+
+    .quiet-pill-btn {
+      appearance: none;
+      background: rgba(24, 26, 33, 0.46);
+      color: var(--gofun-soft);
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      padding: 10px 16px;
+      min-height: 44px;
+      min-width: 44px;
+      font-family: var(--font-mincho);
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: border-color 0.35s ease, color 0.35s ease, background-color 0.35s ease, transform 0.2s ease;
+    }
+
+    .quiet-pill-btn:hover,
+    .quiet-pill-btn:focus-visible {
+      outline: none;
+      border-color: var(--kuchiba-soft);
+      color: var(--gofun);
+      background: rgba(34, 34, 38, 0.58);
+    }
+
+    .quiet-pill-btn:active {
+      transform: scale(0.98);
+    }
+
+    .quiet-pill-btn.is-active {
+      border-color: rgba(194, 163, 120, 0.48);
+      color: var(--kuchiba);
+      background: rgba(38, 34, 29, 0.62);
+    }
+
+    .return-btn {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-4px);
+      transition: opacity 0.45s ease, transform 0.45s ease, border-color 0.3s ease;
+    }
+
+    .return-btn.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* 音の揺らぎインジケータ */
+    .sound-bars {
+      display: inline-flex;
+      align-items: center;
+      gap: 2.5px;
+      height: 12px;
+    }
+
+    .sound-bars span {
+      display: block;
+      width: 1.5px;
+      height: 4px;
+      background-color: currentColor;
+      border-radius: 1px;
+      opacity: 0.55;
+      transition: height 0.3s ease, opacity 0.3s ease;
+    }
+
+    .quiet-pill-btn.is-active .sound-bars span {
+      opacity: 0.92;
+      animation: lanternWave 3.8s ease-in-out infinite;
+    }
+
+    .quiet-pill-btn.is-active .sound-bars span:nth-child(2) {
+      animation-delay: 0.48s;
+    }
+
+    .quiet-pill-btn.is-active .sound-bars span:nth-child(3) {
+      animation-delay: 0.96s;
+    }
+
+    @keyframes lanternWave {
+      0%, 100% { height: 4px; }
+      50% { height: 11px; }
+    }
+
+    /* 共通スクリーン層 */
+    .screen-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(68px, env(safe-area-inset-top) + 48px) max(28px, env(safe-area-inset-right) + 16px) max(26px, env(safe-area-inset-bottom) + 14px) max(28px, env(safe-area-inset-left) + 16px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.75s;
+    }
+
+    .screen-layer.is-active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+    }
+
+    /* ============================================
+       オープニング画面（静夜の歌室・一画面一首）
+       ============================================ */
+    .opening-layout {
+      width: 100%;
+      max-width: 960px;
+      height: 100%;
+      max-height: 620px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .opening-stage {
+      flex: 1 1 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: row-reverse; /* 右に題字、中央に今宵の一首 */
+      align-items: center;
+      justify-content: center;
+      gap: clamp(32px, 7vw, 92px);
+      min-height: 0;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 縦書きカラム共通（環境フォントの縦書きメトリクス差異による文字重なりを完全に防止） */
+    .v-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .v-ch {
+      display: block;
+      line-height: 1.06;
+      text-align: center;
+    }
+
+    .v-space {
+      display: block;
+      height: 0.78em;
+      flex-shrink: 0;
+    }
+
+    /* 縦書きの題字ブロック */
+    .brand-column {
+      display: flex;
+      flex-direction: row-reverse;
+      align-items: flex-start;
+      gap: 20px;
+      opacity: var(--intro-title);
+      transform: translateY(calc((1 - var(--intro-title)) * 10px));
+    }
+
+    .app-title {
+      gap: 0.3em;
+      font-size: clamp(30px, 4.2vw, 46px);
+      font-weight: 400;
+      color: var(--gofun);
+      text-shadow: 0 2px 22px rgba(223, 179, 118, 0.14);
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding-top: 6px;
+    }
+
+    .brand-kicker {
+      gap: 0.26em;
+      font-size: 13px;
+      color: var(--kuchiba);
+      opacity: 0.88;
+    }
+
+    .ink-seal {
+      width: 20px;
+      height: 20px;
+      border: 1px solid rgba(185, 107, 82, 0.72);
+      color: rgba(214, 134, 108, 0.92);
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 2px;
+      letter-spacing: 0;
+      opacity: 0.85;
+    }
+
+    /* 細い朽葉・琥珀の仕切り線 */
+    .vertical-hairline {
+      width: 1px;
+      height: clamp(160px, 32vh, 260px);
+      background: linear-gradient(
+        to bottom,
+        rgba(194, 163, 120, 0),
+        rgba(194, 163, 120, 0.34) 24%,
+        rgba(229, 223, 211, 0.15) 76%,
+        rgba(194, 163, 120, 0)
+      );
+      opacity: var(--intro-frame);
+      flex-shrink: 0;
+    }
+
+    /* 今宵の一首（縦書き） */
+    .poem-stage {
+      display: flex;
+      flex-direction: row-reverse;
+      align-items: flex-start;
+      gap: clamp(22px, 3.4vw, 40px);
+      opacity: var(--intro-poem);
+      transform: translateY(calc((1 - var(--intro-poem)) * 8px));
+      transition: opacity 0.32s ease, transform 0.32s ease;
+    }
+
+    .poem-stage.is-transitioning {
+      opacity: 0.08 !important;
+      transform: translateY(4px);
+    }
+
+    .poem-tag-vertical {
+      gap: 0.28em;
+      font-size: 12px;
+      color: var(--washi-muted);
+      padding-top: 6px;
+    }
+
+    .poem-lines {
+      display: flex;
+      flex-direction: row-reverse;
+      align-items: flex-start;
+      gap: clamp(24px, 3.4vw, 38px);
+    }
+
+    .poem-verse {
+      gap: 0.21em;
+      font-size: clamp(16px, min(2.15vw, 2.7vh), 21.5px);
+      color: var(--gofun);
+      text-shadow: 0 2px 18px rgba(18, 25, 38, 0.85);
+    }
+
+    .poem-verse--shimo {
+      margin-top: clamp(24px, 3.6vh, 34px);
+      color: var(--gofun-soft);
+    }
+
+    .poem-author {
+      gap: 0.26em;
+      align-self: flex-end;
+      font-size: clamp(12.5px, min(1.4vw, 1.9vh), 14.5px);
+      color: var(--washi-muted);
+      padding-bottom: 4px;
+    }
+
+    /* 下部の静かな操作エリア */
+    .opening-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      opacity: var(--intro-controls);
+      transform: translateY(calc((1 - var(--intro-controls)) * 8px));
+      padding-bottom: 2px;
+      z-index: 12;
+    }
+
+    .opening-subrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px 16px;
+    }
+
+    .primary-cta {
+      appearance: none;
+      position: relative;
+      background: linear-gradient(180deg, rgba(223, 179, 118, 0.13), rgba(194, 163, 120, 0.05));
+      color: var(--gofun);
+      border: 1px solid rgba(194, 163, 120, 0.38);
+      border-radius: 2px;
+      padding: 12px 38px;
+      min-height: 46px;
+      font-family: var(--font-mincho);
+      font-size: 16px;
+      letter-spacing: 0.28em;
+      text-indent: 0.28em;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.45s ease, transform 0.2s ease;
+      box-shadow: 0 0 24px rgba(223, 179, 118, calc(0.04 + var(--lantern-phase) * 0.055));
+    }
+
+    .primary-cta:hover,
+    .primary-cta:focus-visible {
+      outline: none;
+      background: linear-gradient(180deg, rgba(223, 179, 118, 0.20), rgba(194, 163, 120, 0.09));
+      border-color: rgba(223, 179, 118, 0.64);
+      box-shadow: 0 0 32px rgba(223, 179, 118, 0.18);
+    }
+
+    .primary-cta:active {
+      transform: translateY(1px);
+    }
+
+    .poem-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-btn {
+      appearance: none;
+      background: transparent;
+      color: var(--washi-muted);
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 8px 14px;
+      min-height: 44px;
+      min-width: 44px;
+      font-family: var(--font-mincho);
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      cursor: pointer;
+      transition: color 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
+    }
+
+    .step-btn:hover,
+    .step-btn:focus-visible {
+      outline: none;
+      color: var(--gofun);
+      border-color: var(--hairline);
+      background: rgba(243, 239, 231, 0.04);
+    }
+
+    .step-index {
+      font-size: 13px;
+      letter-spacing: 0.2em;
+      color: var(--washi-faint);
+      min-width: 62px;
+      text-align: center;
+    }
+
+    /* 控えめな鑑賞ノート開閉ボタン */
+    .note-trigger-btn {
+      appearance: none;
+      background: rgba(24, 26, 33, 0.34);
+      color: var(--kuchiba);
+      border: 1px solid var(--kuchiba-hairline);
+      border-radius: 999px;
+      padding: 8px 16px;
+      min-height: 44px;
+      font-family: var(--font-mincho);
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      transition: border-color 0.35s ease, color 0.35s ease, background-color 0.35s ease;
+    }
+
+    .note-trigger-btn::before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border: 1px solid currentColor;
+      transform: rotate(45deg);
+      opacity: 0.85;
+      transition: background-color 0.3s ease, border-color 0.3s ease, opacity 0.3s ease;
+    }
+
+    .note-trigger-btn:hover,
+    .note-trigger-btn:focus-visible {
+      outline: none;
+      border-color: rgba(194, 163, 120, 0.48);
+      color: var(--gofun);
+      background: rgba(34, 33, 31, 0.56);
+    }
+
+    .note-trigger-btn.is-active {
+      border-color: rgba(194, 163, 120, 0.56);
+      color: var(--gofun);
+      background: rgba(42, 36, 29, 0.66);
+    }
+
+    .note-trigger-btn.is-active::before {
+      background-color: var(--kuchiba);
+      border-color: var(--kuchiba);
+      opacity: 1;
+    }
+
+    /* ============================================
+       歌室（鑑賞の間：一画面一首の深い鑑賞画面）
+       ============================================ */
+    .sanctuary-layout {
+      width: 100%;
+      max-width: 980px;
+      height: 100%;
+      max-height: 620px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .sanctuary-stage {
+      flex: 1 1 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: row-reverse;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 歌札をそっと包む極薄の和紙シート（繊細な繊維感と落ち着いた余白） */
+    .room-poem-stage {
+      position: relative;
+      display: flex;
+      flex-direction: row-reverse;
+      align-items: flex-start;
+      gap: clamp(22px, 3.6vw, 42px);
+      padding: clamp(24px, 3.8vh, 40px) clamp(30px, 4.6vw, 54px);
+      border-radius: 3px;
+      background: linear-gradient(180deg, rgba(28, 27, 25, 0.34), rgba(18, 25, 38, 0.30));
+      border: 1px solid rgba(194, 163, 120, 0.14);
+      box-shadow:
+        0 18px 48px rgba(10, 14, 22, 0.32),
+        inset 0 1px 0 rgba(243, 239, 231, 0.06);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .room-poem-stage::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0.085;
+      background-image: var(--washi-noise-svg), var(--washi-fiber-svg);
+      background-repeat: repeat, repeat;
+      background-size: 160px 160px, 210px 210px;
+      mix-blend-mode: soft-light;
+    }
+
+    .room-poem-stage.is-transitioning {
+      opacity: 0.08;
+      transform: translateY(4px);
+    }
+
+    .room-meta-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding-top: 6px;
+    }
+
+    .room-poem-number {
+      gap: 0.25em;
+      font-size: 13px;
+      color: var(--kuchiba);
+      opacity: 0.90;
+    }
+
+    .room-season {
+      gap: 0.25em;
+      font-size: 12px;
+      color: var(--washi-muted);
+    }
+
+    .room-verse {
+      gap: 0.22em;
+      font-size: clamp(17px, min(2.3vw, 2.85vh), 23.5px);
+      color: var(--gofun);
+      text-shadow: 0 2px 22px rgba(18, 25, 38, 0.88);
+    }
+
+    .room-verse--shimo {
+      margin-top: clamp(28px, 4vh, 38px);
+      color: var(--gofun-soft);
+    }
+
+    .room-kana {
+      display: flex;
+      flex-direction: row-reverse;
+      align-items: flex-start;
+      gap: 14px;
+      color: rgba(194, 163, 120, 0.84);
+      max-width: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: opacity 0.45s ease, max-width 0.45s ease;
+    }
+
+    .room-kana.is-visible {
+      max-width: 112px;
+      opacity: 1;
+    }
+
+    .room-kana-col {
+      gap: 0.16em;
+      font-size: 12px;
+    }
+
+    .room-kana-col--shimo {
+      margin-top: 22px;
+    }
+
+    .sanctuary-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 18px;
+      padding-bottom: 2px;
+      z-index: 12;
+    }
+
+    .room-toggle-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ============================================
+       鑑賞ノート（和紙の余白に静かに開く解説パネル）
+       1行あたり 30〜38 文字程度の端正な組版・朽葉色と胡粉色の統一配色
+       ============================================ */
+    .note-sheet {
+      position: absolute;
+      left: 50%;
+      bottom: max(104px, env(safe-area-inset-bottom) + 90px);
+      transform: translate(-50%, 10px);
+      width: min(calc(100vw - 36px), 544px);
+      max-height: min(44dvh, 288px);
+      overflow-y: auto;
+      z-index: 22;
+      padding: 20px 28px 24px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, rgba(28, 27, 25, 0.87), rgba(18, 25, 38, 0.91));
+      border: 1px solid rgba(194, 163, 120, 0.30);
+      box-shadow:
+        0 18px 46px rgba(10, 14, 22, 0.56),
+        inset 0 1px 0 rgba(243, 239, 231, 0.08);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition:
+        opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0.42s;
+    }
+
+    .note-sheet::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0.10;
+      background-image: var(--washi-noise-svg), var(--washi-fiber-svg);
+      background-repeat: repeat, repeat;
+      background-size: 160px 160px, 200px 200px;
+      mix-blend-mode: soft-light;
+    }
+
+    .note-sheet.is-visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate(-50%, 0);
+      transition:
+        opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0s;
+    }
+
+    .note-sheet-header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 13px;
+      margin-bottom: 15px;
+      border-bottom: 1px solid rgba(194, 163, 120, 0.18);
+    }
+
+    .note-sheet-meta {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+    }
+
+    .note-sheet-kicker {
+      font-size: 11.5px;
+      letter-spacing: 0.26em;
+      color: var(--kuchiba);
+    }
+
+    .note-sheet-heading {
+      font-size: 14.5px;
+      letter-spacing: 0.18em;
+      color: var(--gofun);
+      opacity: 0.94;
+    }
+
+    .note-sheet-season {
+      font-size: 11.5px;
+      letter-spacing: 0.18em;
+      color: var(--kuchiba-deep);
+    }
+
+    .note-close-btn {
+      appearance: none;
+      background: transparent;
+      color: var(--kuchiba);
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 4px 12px;
+      min-height: 44px;
+      min-width: 44px;
+      font-family: var(--font-mincho);
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .note-close-btn:hover,
+    .note-close-btn:focus-visible {
+      outline: none;
+      color: var(--gofun);
+      border-color: var(--kuchiba-hairline);
+      background: rgba(194, 163, 120, 0.08);
+    }
+
+    .note-sheet-body {
+      position: relative;
+      font-size: 14px;
+      line-height: 2.08;
+      letter-spacing: 0.075em;
+      color: var(--gofun);
+      text-align: justify;
+      text-justify: inter-ideograph;
+      line-break: strict;
+      font-feature-settings: "palt" 0, "pkna" 0;
+      word-break: normal;
+      overflow-wrap: anywhere;
+    }
+
+    /* 広い画面（歌室）：左の和紙の余白に鑑賞ノートを静かに収め、主役の和歌を一切覆わない */
+    @media (min-width: 960px) and (min-height: 500px) {
+      #app-root[data-screen="playing"] .note-sheet {
+        left: max(40px, calc(50% - 505px));
+        top: 47%;
+        bottom: auto;
+        width: min(41vw, 516px);
+        max-height: 62dvh;
+        transform: translate(-10px, -50%);
+      }
+
+      #app-root[data-screen="playing"] .note-sheet.is-visible {
+        transform: translate(0, -50%);
+      }
+
+      #app-root[data-screen="playing"].has-note-open .sanctuary-stage {
+        transform: translateX(272px);
+      }
+    }
+
+    /* 広い画面（オープニング）：左の和紙の余白に収め、題字・今宵の一首と美しく並べる */
+    @media (min-width: 1120px) and (min-height: 500px) {
+      #app-root[data-screen="title"] .note-sheet {
+        left: max(44px, calc(50% - 580px));
+        top: 46%;
+        bottom: auto;
+        width: min(41vw, 516px);
+        max-height: 60dvh;
+        transform: translate(-10px, -50%);
+      }
+
+      #app-root[data-screen="title"] .note-sheet.is-visible {
+        transform: translate(0, -50%);
+      }
+
+      #app-root[data-screen="title"].has-note-open .opening-stage {
+        transform: translateX(248px);
+      }
+    }
+
+    /* ============================================
+       レスポンシブ調整（モバイル縦画面・横画面・エディタ幅）
+       ============================================ */
+    @media (max-width: 760px) {
+      .opening-stage {
+        gap: 20px;
+      }
+
+      .app-title {
+        font-size: 28px;
+        gap: 0.24em;
+      }
+
+      .poem-lines {
+        gap: 20px;
+      }
+
+      .poem-verse {
+        font-size: 16px;
+        gap: 0.16em;
+      }
+
+      .poem-verse--shimo {
+        margin-top: 18px;
+      }
+
+      .vertical-hairline {
+        height: 140px;
+      }
+
+      .room-poem-stage {
+        gap: 18px;
+        padding: 20px 24px;
+      }
+
+      .room-verse {
+        font-size: 17px;
+        gap: 0.17em;
+      }
+
+      .room-verse--shimo {
+        margin-top: 20px;
+      }
+
+      .note-sheet {
+        bottom: max(136px, env(safe-area-inset-bottom) + 120px);
+        padding: 16px 20px 20px;
+      }
+
+      .note-sheet-body {
+        font-size: 14px;
+        line-height: 1.98;
+        letter-spacing: 0.06em;
+      }
+    }
+
+    /* 横向きスマートフォン（高さが低い 844x390 等） */
+    @media (max-height: 460px) {
+      .screen-layer {
+        padding-top: max(48px, env(safe-area-inset-top) + 34px);
+        padding-bottom: max(10px, env(safe-area-inset-bottom) + 6px);
+      }
+
+      .opening-layout,
+      .sanctuary-layout {
+        gap: 8px;
+      }
+
+      .app-title {
+        font-size: 22px;
+        gap: 0.16em;
+      }
+
+      .brand-kicker {
+        font-size: 11px;
+        gap: 0.14em;
+      }
+
+      .poem-lines {
+        gap: 16px;
+      }
+
+      .poem-verse,
+      .room-verse {
+        font-size: 13px;
+        gap: 0.1em;
+      }
+
+      .poem-verse--shimo,
+      .room-verse--shimo {
+        margin-top: 10px;
+      }
+
+      .room-poem-stage {
+        gap: 16px;
+        padding: 12px 22px;
+      }
+
+      .v-space {
+        height: 0.42em;
+      }
+
+      .vertical-hairline {
+        height: 110px;
+      }
+
+      .opening-actions {
+        flex-direction: row;
+        gap: 12px;
+      }
+
+      .primary-cta {
+        padding: 8px 24px;
+        min-height: 44px;
+        font-size: 14px;
+      }
+
+      .top-bar {
+        top: 8px;
+        right: 12px;
+      }
+
+      .veil-frame {
+        inset: 8px 10px;
+      }
+
+      .note-sheet {
+        bottom: 62px;
+        max-height: 48dvh;
+        padding: 14px 20px 16px;
+      }
+
+      .note-sheet-header {
+        padding-bottom: 9px;
+        margin-bottom: 10px;
+      }
+
+      .note-sheet-body {
+        font-size: 13px;
+        line-height: 1.88;
+        letter-spacing: 0.055em;
+      }
+
+      .bookmark-sheet {
+        bottom: 62px;
+        max-height: 48dvh;
+        padding: 14px 20px 16px;
+      }
+    }
+
+    /* ============================================
+       朗詠リズム同期（五・七・五・七・七の柔らかな灯り）
+       ============================================ */
+    .poem-phrase {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: inherit;
+      transition: color 0.55s ease, opacity 0.55s ease, text-shadow 0.55s ease;
+    }
+
+    .poem-stage.is-reciting .poem-phrase,
+    .room-poem-stage.is-reciting .poem-phrase {
+      opacity: 0.56;
+    }
+
+    .poem-stage.is-reciting .poem-phrase.is-spoken-phrase,
+    .room-poem-stage.is-reciting .poem-phrase.is-spoken-phrase {
+      opacity: 0.84;
+    }
+
+    .poem-stage.is-reciting .poem-phrase.is-active-phrase,
+    .room-poem-stage.is-reciting .poem-phrase.is-active-phrase {
+      opacity: 1;
+      color: #FCF7EC;
+      text-shadow:
+        0 0 18px rgba(232, 188, 124, 0.56),
+        0 0 6px rgba(243, 239, 231, 0.32),
+        0 2px 16px rgba(18, 25, 38, 0.9);
+    }
+
+    .poem-stage.is-reciting .poem-phrase.is-active-phrase::after,
+    .room-poem-stage.is-reciting .poem-phrase.is-active-phrase::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      right: -8px;
+      width: 1.5px;
+      border-radius: 2px;
+      background: linear-gradient(
+        to bottom,
+        rgba(223, 179, 118, 0),
+        rgba(223, 179, 118, 0.72) 25%,
+        rgba(243, 239, 231, 0.55) 75%,
+        rgba(223, 179, 118, 0)
+      );
+      pointer-events: none;
+      animation: phraseAuraBreath 2.6s ease-in-out infinite;
+    }
+
+    @keyframes phraseAuraBreath {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+
+    /* 歌札の和紙にかかる極微細な灯りの揺らぎ光沢 */
+    .room-poem-stage::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse 70% 55% at 38% 58%,
+        rgba(232, 188, 124, calc(0.03 + var(--lantern-phase) * 0.045)),
+        rgba(18, 25, 38, 0) 72%
+      );
+      transition: opacity 0.6s ease;
+    }
+
+    /* 五・七・五・七・七 拍子インジケータ */
+    .recitation-cadence {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 14px;
+      opacity: 0;
+      transform: translateY(3px);
+      pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .recitation-cadence.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .cadence-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(229, 223, 211, 0.24);
+      border: 1px solid rgba(194, 163, 120, 0.34);
+      transition: background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease, transform 0.4s ease;
+    }
+
+    .cadence-dot.is-spoken {
+      background: rgba(194, 163, 120, 0.55);
+      border-color: rgba(194, 163, 120, 0.72);
+    }
+
+    .cadence-dot.is-active {
+      background: var(--lantern-amber);
+      border-color: #FCF7EC;
+      transform: scale(1.25);
+      box-shadow: 0 0 10px rgba(223, 179, 118, 0.75);
+    }
+
+    .cadence-gap {
+      width: 10px;
+      height: 1px;
+      background: rgba(194, 163, 120, 0.32);
+    }
+
+    /* 朗詠ボタンの静かな灯りドット */
+    .recite-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      border: 1px solid currentColor;
+      opacity: 0.78;
+      flex-shrink: 0;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease;
+    }
+
+    .quiet-pill-btn.is-reciting-btn {
+      border-color: rgba(223, 179, 118, 0.62);
+      color: #FCF7EC;
+      background: rgba(46, 38, 28, 0.70);
+      box-shadow: 0 0 18px rgba(223, 179, 118, 0.16);
+    }
+
+    .quiet-pill-btn.is-reciting-btn .recite-dot {
+      background-color: var(--lantern-amber);
+      border-color: var(--lantern-amber);
+      opacity: 1;
+      box-shadow: 0 0 8px rgba(223, 179, 118, 0.8);
+      animation: recitePulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes recitePulse {
+      0%, 100% { opacity: 0.6; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.18); }
+    }
+
+    /* ============================================
+       栞（しおり：お気に入り和歌）ボタン・リボン・一覧パネル
+       ============================================ */
+    .bookmark-ribbon-icon {
+      display: inline-block;
+      width: 8px;
+      height: 11px;
+      border: 1px solid currentColor;
+      border-bottom: none;
+      position: relative;
+      opacity: 0.8;
+      flex-shrink: 0;
+      transition: background-color 0.3s ease, border-color 0.3s ease, opacity 0.3s ease;
+    }
+
+    .bookmark-ribbon-icon::after {
+      content: '';
+      position: absolute;
+      left: -1px;
+      right: -1px;
+      bottom: -3px;
+      height: 4px;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 3px solid transparent;
+      box-sizing: border-box;
+    }
+
+    .quiet-pill-btn.is-bookmarked {
+      border-color: rgba(185, 107, 82, 0.62);
+      color: #F3E5DC;
+      background: rgba(48, 30, 27, 0.62);
+    }
+
+    .quiet-pill-btn.is-bookmarked .bookmark-ribbon-icon {
+      background-color: var(--seal-vermilion);
+      border-color: rgba(214, 134, 108, 0.92);
+      opacity: 1;
+    }
+
+    .bookmark-count-badge {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--kuchiba);
+      opacity: 0.9;
+    }
+
+    /* 歌室の和紙カード左上にそっと挟まれる栞リボン */
+    .room-bookmark-ribbon {
+      position: absolute;
+      top: -1px;
+      left: 18px;
+      width: 10px;
+      height: 28px;
+      background: linear-gradient(180deg, rgba(185, 107, 82, 0.88), rgba(154, 82, 60, 0.74));
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: opacity 0.38s ease, transform 0.38s ease;
+      box-shadow: 0 4px 12px rgba(185, 107, 82, 0.25);
+    }
+
+    .room-poem-stage.is-bookmarked .room-bookmark-ribbon {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 栞一覧パネル（鑑賞ノートと同じ和紙の意匠） */
+    .bookmark-sheet {
+      position: absolute;
+      left: 50%;
+      bottom: max(104px, env(safe-area-inset-bottom) + 90px);
+      transform: translate(-50%, 10px);
+      width: min(calc(100vw - 36px), 480px);
+      max-height: min(52dvh, 340px);
+      overflow-y: auto;
+      z-index: var(--z-sheet-bookmarks);
+      padding: 18px 24px 20px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, rgba(28, 27, 25, 0.90), rgba(18, 25, 38, 0.93));
+      border: 1px solid rgba(194, 163, 120, 0.30);
+      box-shadow:
+        0 18px 46px rgba(10, 14, 22, 0.58),
+        inset 0 1px 0 rgba(243, 239, 231, 0.08);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition:
+        opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0.4s;
+    }
+
+    .bookmark-sheet::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0.10;
+      background-image: var(--washi-noise-svg), var(--washi-fiber-svg);
+      background-repeat: repeat, repeat;
+      background-size: 160px 160px, 200px 200px;
+      mix-blend-mode: soft-light;
+    }
+
+    .bookmark-sheet.is-visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate(-50%, 0);
+      transition:
+        opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0s;
+    }
+
+    .bookmark-list {
+      position: relative;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bookmark-empty {
+      position: relative;
+      font-size: 13.5px;
+      line-height: 1.95;
+      letter-spacing: 0.08em;
+      color: var(--washi-muted);
+      padding: 8px 2px 4px;
+    }
+
+    .bookmark-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid rgba(229, 223, 211, 0.10);
+      border-radius: 2px;
+      background: rgba(243, 239, 231, 0.025);
+      transition: border-color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .bookmark-item.is-current {
+      border-color: rgba(194, 163, 120, 0.45);
+      background: rgba(194, 163, 120, 0.08);
+    }
+
+    .bookmark-item:hover {
+      border-color: rgba(194, 163, 120, 0.36);
+      background: rgba(243, 239, 231, 0.05);
+    }
+
+    .bookmark-jump-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--gofun);
+      font-family: var(--font-mincho);
+      text-align: left;
+      padding: 10px 12px;
+      min-height: 44px;
+      flex: 1 1 auto;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .bookmark-jump-btn:focus-visible {
+      outline: 1px solid var(--kuchiba-soft);
+      outline-offset: -2px;
+    }
+
+    .bookmark-item-verse {
+      font-size: 14px;
+      letter-spacing: 0.1em;
+      color: var(--gofun);
+    }
+
+    .bookmark-item-meta {
+      font-size: 11.5px;
+      letter-spacing: 0.14em;
+      color: var(--kuchiba);
+      opacity: 0.88;
+    }
+
+    .bookmark-remove-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--washi-faint);
+      font-family: var(--font-mincho);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      padding: 8px 12px;
+      min-height: 44px;
+      min-width: 44px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: color 0.25s ease;
+    }
+
+    .bookmark-remove-btn:hover,
+    .bookmark-remove-btn:focus-visible {
+      outline: none;
+      color: var(--seal-vermilion);
+    }
+
+    /* 広い画面：栞一覧を右上の静かな余白へ収める */
+    @media (min-width: 960px) and (min-height: 500px) {
+      .bookmark-sheet {
+        left: auto;
+        right: max(28px, env(safe-area-inset-right) + 12px);
+        top: max(76px, env(safe-area-inset-top) + 56px);
+        bottom: auto;
+        width: min(38vw, 400px);
+        max-height: 62dvh;
+        transform: translateY(-8px);
+      }
+
+      .bookmark-sheet.is-visible {
+        transform: translateY(0);
+      }
+    }
+
+    /* ============================================
+       歌枕マップ（古地図風の和紙と墨線・金泥の意匠）
+       ============================================ */
+    .utamakura-sheet {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, calc(-50% + 10px));
+      width: min(calc(100vw - 24px), 780px);
+      max-height: min(86dvh, 620px);
+      overflow-y: auto;
+      z-index: var(--z-sheet-map);
+      padding: 18px 22px 20px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, rgba(28, 27, 25, 0.94), rgba(18, 25, 38, 0.96));
+      border: 1px solid rgba(194, 163, 120, 0.36);
+      box-shadow:
+        0 24px 60px rgba(8, 11, 18, 0.72),
+        inset 0 1px 0 rgba(243, 239, 231, 0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition:
+        opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0.36s;
+    }
+
+    .utamakura-sheet::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0.11;
+      background-image: var(--washi-noise-svg), var(--washi-fiber-svg);
+      background-repeat: repeat, repeat;
+      background-size: 160px 160px, 200px 200px;
+      mix-blend-mode: soft-light;
+    }
+
+    .utamakura-sheet.is-visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate(-50%, -50%);
+      transition:
+        opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0s;
+    }
+
+    .utamakura-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .ancient-map-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 14 / 9;
+      border-radius: 2px;
+      border: 1px solid rgba(194, 163, 120, 0.28);
+      background:
+        radial-gradient(ellipse 85% 75% at 50% 48%, rgba(44, 38, 30, 0.72), rgba(18, 24, 34, 0.88));
+      overflow: hidden;
+      box-shadow: inset 0 0 28px rgba(10, 14, 22, 0.6);
+    }
+
+    .ancient-map-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .map-pins-layer {
+      position: absolute;
+      inset: 0;
+    }
+
+    .map-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      appearance: none;
+      background: transparent;
+      border: none;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 4px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      color: var(--gofun-soft);
+      font-family: var(--font-mincho);
+      z-index: 2;
+      transition: transform 0.22s ease, color 0.22s ease;
+    }
+
+    .map-pin:hover,
+    .map-pin:focus-visible {
+      outline: none;
+      color: var(--gofun);
+      transform: translate(-50%, -50%) scale(1.06);
+      z-index: 4;
+    }
+
+    .map-pin-seal {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(28, 26, 24, 0.9);
+      border: 1.5px solid var(--kuchiba);
+      box-shadow: 0 0 10px rgba(223, 179, 118, 0.35);
+      position: relative;
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+    }
+
+    .map-pin-seal::after {
+      content: '';
+      position: absolute;
+      inset: 2.5px;
+      border-radius: 50%;
+      background: var(--lantern-amber);
+      opacity: 0.72;
+    }
+
+    .map-pin.is-selected .map-pin-seal {
+      border-color: #FCF7EC;
+      background: var(--seal-vermilion);
+      box-shadow: 0 0 14px rgba(223, 179, 118, 0.78), 0 0 6px rgba(185, 107, 82, 0.72);
+      transform: scale(1.22);
+    }
+
+    .map-pin.is-selected .map-pin-seal::after {
+      background: #FCF7EC;
+      opacity: 1;
+    }
+
+    .map-pin-label {
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      padding: 1px 5px;
+      border-radius: 2px;
+      background: rgba(18, 24, 34, 0.80);
+      border: 1px solid rgba(194, 163, 120, 0.22);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    }
+
+    .map-pin.is-selected .map-pin-label {
+      color: #FCF7EC;
+      border-color: rgba(223, 179, 118, 0.56);
+      background: rgba(44, 34, 26, 0.92);
+    }
+
+    .utamakura-detail {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .utamakura-spot-header {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(194, 163, 120, 0.16);
+    }
+
+    .utamakura-spot-region {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--kuchiba);
+    }
+
+    .utamakura-spot-name {
+      font-size: 17px;
+      letter-spacing: 0.14em;
+      color: var(--gofun);
+      font-weight: 400;
+    }
+
+    .utamakura-spot-reading {
+      font-size: 11.5px;
+      letter-spacing: 0.14em;
+      color: var(--washi-muted);
+    }
+
+    .utamakura-spot-lore {
+      font-size: 13px;
+      line-height: 1.85;
+      letter-spacing: 0.06em;
+      color: var(--gofun-soft);
+    }
+
+    .utamakura-poems-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .utamakura-poem-card {
+      border: 1px solid rgba(229, 223, 211, 0.12);
+      border-radius: 2px;
+      background: rgba(243, 239, 231, 0.03);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .utamakura-poem-card.is-current {
+      border-color: rgba(223, 179, 118, 0.45);
+      background: rgba(194, 163, 120, 0.08);
+    }
+
+    .utamakura-poem-verse {
+      font-size: 13.5px;
+      line-height: 1.6;
+      letter-spacing: 0.08em;
+      color: var(--gofun);
+    }
+
+    .utamakura-poem-meta {
+      font-size: 11.5px;
+      letter-spacing: 0.12em;
+      color: var(--kuchiba);
+    }
+
+    .utamakura-poem-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .utamakura-action-btn {
+      appearance: none;
+      background: rgba(24, 26, 33, 0.56);
+      color: var(--gofun-soft);
+      border: 1px solid var(--kuchiba-hairline);
+      border-radius: 999px;
+      padding: 6px 12px;
+      min-height: 44px;
+      font-family: var(--font-mincho);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .utamakura-action-btn:hover,
+    .utamakura-action-btn:focus-visible {
+      outline: none;
+      color: var(--gofun);
+      border-color: rgba(223, 179, 118, 0.56);
+      background: rgba(42, 36, 28, 0.72);
+    }
+
+    .map-icon-compass {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      position: relative;
+      opacity: 0.85;
+      flex-shrink: 0;
+    }
+
+    .map-icon-compass::after {
+      content: '';
+      position: absolute;
+      inset: 2.5px;
+      background: currentColor;
+      transform: rotate(45deg);
+    }
+
+    /* ============================================
+       静かなステータストースト（aria-live="polite"）
+       ============================================ */
+    .status-toast {
+      position: absolute;
+      left: 50%;
+      bottom: max(20px, env(safe-area-inset-bottom) + 12px);
+      transform: translate(-50%, 8px);
+      max-width: min(calc(100vw - 32px), 420px);
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: rgba(22, 24, 31, 0.90);
+      border: 1px solid rgba(194, 163, 120, 0.34);
+      color: var(--gofun);
+      font-size: 12.5px;
+      letter-spacing: 0.14em;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(8, 11, 18, 0.55);
+      pointer-events: none;
+      z-index: var(--z-toast);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.32s ease, transform 0.32s ease, visibility 0s linear 0.32s;
+    }
+
+    .status-toast.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0);
+      transition: opacity 0.32s ease, transform 0.32s ease, visibility 0s linear 0s;
+    }
+
+    /* ============================================
+       狭幅端末（320px〜480px）の横スクロール・重なり・文字切れ防止
+       ============================================ */
+    @media (max-width: 720px) {
+      .utamakura-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .top-bar {
+        top: max(10px, env(safe-area-inset-top));
+        right: max(8px, env(safe-area-inset-right));
+        left: max(8px, env(safe-area-inset-left));
+        gap: 5px;
+        max-width: none;
+        flex-wrap: nowrap;
+        justify-content: flex-end;
+      }
+
+      .quiet-pill-btn {
+        padding: 6px 8px;
+        min-height: 44px;
+        min-width: 36px;
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        gap: 4px;
+        white-space: nowrap;
+      }
+
+      .screen-layer {
+        padding: max(56px, env(safe-area-inset-top) + 46px) 10px max(14px, env(safe-area-inset-bottom) + 8px) 10px;
+      }
+
+      .opening-stage {
+        gap: 12px;
+      }
+
+      .brand-column {
+        gap: 10px;
+      }
+
+      .app-title {
+        font-size: 22px;
+        gap: 0.18em;
+      }
+
+      .brand-kicker {
+        font-size: 11px;
+        gap: 0.16em;
+      }
+
+      .poem-stage {
+        gap: 12px;
+      }
+
+      .poem-lines {
+        gap: 14px;
+      }
+
+      .poem-verse {
+        font-size: 14.5px;
+        gap: 0.12em;
+      }
+
+      .poem-verse--shimo {
+        margin-top: 14px;
+      }
+
+      .room-poem-stage {
+        gap: 10px;
+        padding: 16px 14px;
+        max-width: 100%;
+      }
+
+      .room-verse {
+        font-size: 15px;
+        gap: 0.13em;
+      }
+
+      .room-verse--shimo {
+        margin-top: 14px;
+      }
+
+      .room-kana.is-visible {
+        max-width: 72px;
+      }
+
+      .room-kana-col {
+        font-size: 10.5px;
+        gap: 0.1em;
+      }
+
+      .step-btn {
+        padding: 6px 9px;
+        font-size: 11.5px;
+        white-space: nowrap;
+      }
+
+      .step-index {
+        font-size: 11.5px;
+        min-width: 48px;
+      }
+
+      .note-trigger-btn {
+        padding: 6px 10px;
+        min-height: 44px;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+      }
+
+      .room-toggle-group {
+        gap: 6px;
+      }
+
+      .utamakura-sheet {
+        padding: 14px 14px 16px;
+      }
+
+      .map-pin-label {
+        font-size: 9.5px;
+        padding: 1px 4px;
+      }
+    }
+
+    /* 視覚効果の軽減設定（prefers-reduced-motion）を尊重 */
+    @media (prefers-reduced-motion: reduce) {
+      .quiet-pill-btn.is-active .sound-bars span,
+      .quiet-pill-btn.is-reciting-btn .recite-dot,
+      .poem-stage.is-reciting .poem-phrase.is-active-phrase::after,
+      .room-poem-stage.is-reciting .poem-phrase.is-active-phrase::after {
+        animation: none !important;
+      }
+
+      .screen-layer,
+      .note-sheet,
+      .bookmark-sheet,
+      .utamakura-sheet,
+      .status-toast,
+      .poem-stage,
+      .room-poem-stage,
+      .poem-phrase,
+      .recitation-cadence,
+      .room-bookmark-ribbon {
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* 監査修正：導入演出で見えていない間は操作を受け付けない */
+    #app-root:not(.intro-done) .top-bar,
+    #app-root:not(.intro-done) #title-view { pointer-events: none; }
+    /* 監査修正：タッチ目標を44px以上に */
+    button { min-height: 44px; }
+    .top-bar button, .quiet-pill-btn { font-size: 13px; }
+    /* 監査修正：歌枕シートの操作ボタンを下部に留める */
+    .utamakura-poem-actions { position: sticky; bottom: 0; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-root">
+    <canvas id="atmosphere-canvas" aria-label="深夜の書斎の行灯と和紙の背景"></canvas>
+    <div class="washi-svg-grain" aria-hidden="true"></div>
+    <div class="veil-frame" aria-hidden="true"></div>
+    <canvas id="sweep-fx-canvas" aria-hidden="true"></canvas>
+
+    <!-- 右上の静かな操作群（左上のホストメニューを避けたセーフゾーン） -->
+    <header class="top-bar">
+      <button id="return-opening-btn" class="quiet-pill-btn return-btn" type="button" aria-label="書斎へ戻る">
+        書斎へ戻る
+      </button>
+      <button id="utamakura-map-btn" class="quiet-pill-btn" type="button" aria-pressed="false" aria-controls="utamakura-sheet" aria-label="歌枕の古地図を開く">
+        <span class="map-icon-compass" aria-hidden="true"></span>
+        <span>歌枕地図</span>
+      </button>
+      <button id="bookmarks-drawer-btn" class="quiet-pill-btn" type="button" aria-pressed="false" aria-controls="bookmarks-sheet" aria-label="栞を挟んだ歌の一覧を開く">
+        <span class="bookmark-ribbon-icon" aria-hidden="true"></span>
+        <span>栞一覧</span>
+        <span id="bookmarks-count-badge" class="bookmark-count-badge" aria-hidden="true"></span>
+      </button>
+      <button id="audio-toggle-btn" class="quiet-pill-btn" type="button" aria-pressed="false" aria-label="夜の環境音を切り替える">
+        <span class="sound-bars" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </span>
+        <span id="audio-toggle-label">音・静寂</span>
+      </button>
+    </header>
+
+    <!-- オープニング画面（title） -->
+    <main id="title-view" class="screen-layer is-active" aria-label="静夜の歌室 オープニング">
+      <div class="opening-layout">
+        <section class="opening-stage">
+          <div class="brand-column">
+            <h1 class="app-title v-col" data-vtext="静夜の歌室" aria-label="静夜の歌室">静夜の歌室</h1>
+            <div class="brand-meta">
+              <span class="brand-kicker v-col" data-vtext="百人一首・夜半の書斎">百人一首・夜半の書斎</span>
+              <span class="ink-seal" aria-hidden="true">夜</span>
+            </div>
+          </div>
+
+          <div class="vertical-hairline" aria-hidden="true"></div>
+
+          <article id="title-poem-stage" class="poem-stage" aria-live="polite">
+            <span class="poem-tag-vertical v-col" data-vtext="今宵の一首">今宵の一首</span>
+            <div class="poem-lines">
+              <p id="title-kami" class="poem-verse v-col"></p>
+              <p id="title-shimo" class="poem-verse poem-verse--shimo v-col"></p>
+            </div>
+            <p id="title-author" class="poem-author v-col"></p>
+          </article>
+        </section>
+
+        <footer class="opening-actions">
+          <button id="enter-sanctuary-btn" class="primary-cta" type="button">
+            歌室へ入る
+          </button>
+          <div id="title-cadence" class="recitation-cadence" aria-hidden="true">
+            <span class="cadence-dot" data-cadence="0"></span>
+            <span class="cadence-dot" data-cadence="1"></span>
+            <span class="cadence-dot" data-cadence="2"></span>
+            <span class="cadence-gap"></span>
+            <span class="cadence-dot" data-cadence="3"></span>
+            <span class="cadence-dot" data-cadence="4"></span>
+          </div>
+          <div class="opening-subrow">
+            <nav class="poem-stepper" aria-label="今宵の一首を切り替える">
+              <button id="title-prev-btn" class="step-btn" type="button" aria-label="前の歌">‹ 前の歌</button>
+              <span id="title-poem-index" class="step-index">一 ／ 十二</span>
+              <button id="title-next-btn" class="step-btn" type="button" aria-label="次の歌">次の歌 ›</button>
+            </nav>
+            <button id="title-recite-btn" class="quiet-pill-btn" type="button" aria-pressed="false" aria-label="和歌を朗詠する">
+              <span class="recite-dot" aria-hidden="true"></span>
+              <span id="title-recite-label">朗詠</span>
+            </button>
+            <button id="title-bookmark-btn" class="quiet-pill-btn" type="button" aria-pressed="false" aria-label="この歌に栞を挟む">
+              <span class="bookmark-ribbon-icon" aria-hidden="true"></span>
+              <span id="title-bookmark-label">栞</span>
+            </button>
+            <button id="title-note-btn" class="note-trigger-btn" type="button" aria-pressed="false" aria-controls="appreciation-note-sheet">
+              鑑賞ノート
+            </button>
+          </div>
+        </footer>
+      </div>
+    </main>
+
+    <!-- 歌室・鑑賞の間（playing） -->
+    <section id="sanctuary-view" class="screen-layer" aria-hidden="true" aria-label="歌室 鑑賞の間">
+      <div class="sanctuary-layout">
+        <div class="sanctuary-stage">
+          <article id="room-poem-stage" class="room-poem-stage" aria-live="polite">
+            <span class="room-bookmark-ribbon" aria-hidden="true"></span>
+            <div class="room-meta-column">
+              <span id="room-poem-number" class="room-poem-number v-col"></span>
+              <span id="room-season" class="room-season v-col"></span>
+            </div>
+            <div class="poem-lines">
+              <p id="room-kami" class="room-verse v-col"></p>
+              <p id="room-shimo" class="room-verse room-verse--shimo v-col"></p>
+            </div>
+            <div id="room-kana" class="room-kana"></div>
+            <p id="room-author" class="poem-author v-col"></p>
+          </article>
+        </div>
+
+        <footer class="sanctuary-controls">
+          <div id="room-cadence" class="recitation-cadence" aria-hidden="true">
+            <span class="cadence-dot" data-cadence="0"></span>
+            <span class="cadence-dot" data-cadence="1"></span>
+            <span class="cadence-dot" data-cadence="2"></span>
+            <span class="cadence-gap"></span>
+            <span class="cadence-dot" data-cadence="3"></span>
+            <span class="cadence-dot" data-cadence="4"></span>
+          </div>
+          <div class="room-toggle-group">
+            <button id="room-recite-btn" class="quiet-pill-btn" type="button" aria-pressed="false" aria-label="和歌を朗詠する">
+              <span class="recite-dot" aria-hidden="true"></span>
+              <span id="room-recite-label">朗詠</span>
+            </button>
+            <button id="toggle-kana-btn" class="quiet-pill-btn" type="button" aria-pressed="false" aria-label="読み（歴史的仮名遣い）を表示">読み（歴史的仮名遣い）</button>
+            <button id="room-bookmark-btn" class="quiet-pill-btn" type="button" aria-pressed="false" aria-label="この歌に栞を挟む">
+              <span class="bookmark-ribbon-icon" aria-hidden="true"></span>
+              <span id="room-bookmark-label">栞</span>
+            </button>
+            <button id="toggle-note-btn" class="note-trigger-btn" type="button" aria-pressed="false" aria-controls="appreciation-note-sheet">鑑賞ノート</button>
+          </div>
+          <nav class="poem-stepper" aria-label="歌をめくる">
+            <button id="room-prev-btn" class="step-btn" type="button" aria-label="前の一首">‹ 前の一首</button>
+            <span id="room-poem-index" class="step-index">一 ／ 十二</span>
+            <button id="room-next-btn" class="step-btn" type="button" aria-label="次の一首">次の一首 ›</button>
+          </nav>
+        </footer>
+      </div>
+    </section>
+
+    <!-- 鑑賞ノート：和紙の余白に静かに開く解説パネル -->
+    <aside id="appreciation-note-sheet" class="note-sheet" role="dialog" aria-modal="true" aria-labelledby="note-heading" aria-hidden="true">
+      <div class="note-sheet-header">
+        <div class="note-sheet-meta">
+          <span class="note-sheet-kicker">鑑賞ノート</span>
+          <span id="note-heading" class="note-sheet-heading"></span>
+          <span id="note-season" class="note-sheet-season"></span>
+        </div>
+        <button id="close-note-btn" class="note-close-btn" type="button" aria-label="鑑賞ノートを閉じる">閉じる</button>
+      </div>
+      <p id="note-text" class="note-sheet-body"></p>
+    </aside>
+
+    <!-- 歌枕マップ：古地図風の和紙と墨線で巡る名所モーダル -->
+    <aside id="utamakura-sheet" class="utamakura-sheet" role="dialog" aria-modal="true" aria-labelledby="utamakura-dialog-title" aria-hidden="true">
+      <div class="note-sheet-header">
+        <div class="note-sheet-meta">
+          <span class="note-sheet-kicker">古地図</span>
+          <span id="utamakura-dialog-title" class="note-sheet-heading">歌枕めぐり ― 情景に寄せた古都めぐり</span>
+          <span class="note-sheet-season">山城・大和・摂津</span>
+        </div>
+        <button id="close-utamakura-btn" class="note-close-btn" type="button" aria-label="歌枕地図を閉じる">閉じる</button>
+      </div>
+      <div class="utamakura-grid">
+        <div class="ancient-map-frame">
+          <svg class="ancient-map-svg" viewBox="0 0 560 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <radialGradient id="mapWarmGlow" cx="50%" cy="48%" r="55%">
+                <stop offset="0%" stop-color="#DFB376" stop-opacity="0.16" />
+                <stop offset="65%" stop-color="#C2A378" stop-opacity="0.05" />
+                <stop offset="100%" stop-color="#121926" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <rect width="560" height="360" fill="url(#mapWarmGlow)" />
+            <!-- 淡い経緯線・和紙の折れ目風ガイド -->
+            <g stroke="#C2A378" stroke-opacity="0.10" stroke-width="0.8" fill="none">
+              <line x1="140" y1="14" x2="140" y2="346" stroke-dasharray="3 6" />
+              <line x1="280" y1="14" x2="280" y2="346" stroke-dasharray="3 6" />
+              <line x1="420" y1="14" x2="420" y2="346" stroke-dasharray="3 6" />
+              <line x1="14" y1="120" x2="546" y2="120" stroke-dasharray="3 6" />
+              <line x1="14" y1="240" x2="546" y2="240" stroke-dasharray="3 6" />
+              <rect x="10" y="10" width="540" height="340" stroke-opacity="0.22" />
+            </g>
+            <!-- 西の海（大阪湾・摂津の海）の青海波風波線 -->
+            <g fill="none" stroke="#8FA3BF" stroke-opacity="0.24" stroke-width="1">
+              <path d="M0 190 Q70 198 118 228 Q148 250 132 302 Q122 332 96 360 L0 360 Z" fill="#182438" fill-opacity="0.52" stroke="#C2A378" stroke-opacity="0.28" />
+              <path d="M22 252 Q42 244 62 252 Q82 260 102 252" />
+              <path d="M16 286 Q36 278 56 286 Q76 294 96 286" />
+              <path d="M28 320 Q48 312 68 320 Q88 328 108 320" />
+            </g>
+            <!-- 琵琶湖（近江の湖） -->
+            <path d="M398 44 Q436 52 444 92 Q448 130 412 146 Q388 152 384 120 Q380 76 398 44 Z" fill="#1B293E" fill-opacity="0.62" stroke="#C2A378" stroke-opacity="0.32" stroke-width="1.1" />
+            <!-- 墨線の河川（桂川・鴨川・宇治川・淀川・吉野川） -->
+            <g fill="none" stroke="#9EB2CC" stroke-opacity="0.38" stroke-width="1.5" stroke-linecap="round">
+              <path d="M390 138 Q360 162 316 176 Q250 194 176 218 Q144 228 118 232" />
+              <path d="M294 82 Q296 124 298 168" />
+              <path d="M222 92 Q248 134 278 176" />
+              <path d="M416 278 Q362 292 316 300 Q256 312 204 328" />
+            </g>
+            <!-- 墨絵の山並み（小倉山・比叡山・三笠山・吉野山） -->
+            <g fill="none" stroke="#E5DFD3" stroke-opacity="0.28" stroke-width="1.1" stroke-linecap="round">
+              <path d="M174 106 Q196 80 218 106 M200 106 Q224 76 248 106" />
+              <path d="M336 74 Q360 44 384 74" />
+              <path d="M336 226 Q358 198 380 226 M362 228 Q384 206 406 228" />
+              <path d="M312 316 Q340 282 368 316 M348 320 Q378 286 408 320 M286 324 Q314 294 342 324" />
+            </g>
+            <!-- 淡い金泥の古道（歌枕を結ぶ道筋） -->
+            <g fill="none" stroke="#DFB376" stroke-opacity="0.34" stroke-width="1.1" stroke-dasharray="4 5">
+              <path d="M224 112 Q258 118 291 122 Q334 116 375 101" />
+              <path d="M291 122 Q308 148 314 173 Q328 202 336 230 Q344 265 347 299" />
+              <path d="M314 173 Q242 198 162 216" />
+            </g>
+            <!-- 古地図の方位印（右上） -->
+            <g transform="translate(508, 48)" stroke="#C2A378" stroke-opacity="0.58" fill="none">
+              <circle cx="0" cy="0" r="18" stroke-width="0.9" />
+              <path d="M0 -15 L3 -3 L15 0 L3 3 L0 15 L-3 3 L-15 0 L-3 -3 Z" fill="#C2A378" fill-opacity="0.22" stroke-width="0.8" />
+              <text x="0" y="-22" text-anchor="middle" fill="#C2A378" fill-opacity="0.72" font-size="9" font-family="serif">北</text>
+            </g>
+            <!-- 淡い地名透かし -->
+            <g fill="#E5DFD3" fill-opacity="0.24" font-size="11" font-family="serif" letter-spacing="3">
+              <text x="412" y="102" text-anchor="middle">琵琶湖</text>
+              <text x="58" y="302" text-anchor="middle">難波の海</text>
+            </g>
+          </svg>
+          <div id="utamakura-pins-layer" class="map-pins-layer" role="group" aria-label="歌枕の名所一覧"></div>
+        </div>
+
+        <div class="utamakura-detail" aria-live="polite">
+          <div class="utamakura-spot-header">
+            <span id="utamakura-spot-region" class="utamakura-spot-region"></span>
+            <h2 id="utamakura-spot-name" class="utamakura-spot-name"></h2>
+            <span id="utamakura-spot-reading" class="utamakura-spot-reading"></span>
+          </div>
+          <p id="utamakura-spot-lore" class="utamakura-spot-lore"></p>
+          <ul id="utamakura-poems-list" class="utamakura-poems-list"></ul>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 栞一覧：心に残った歌へ静かに戻るパネル -->
+    <aside id="bookmarks-sheet" class="bookmark-sheet" role="dialog" aria-modal="true" aria-labelledby="bookmarks-dialog-title" aria-hidden="true">
+      <div class="note-sheet-header">
+        <div class="note-sheet-meta">
+          <span class="note-sheet-kicker">栞</span>
+          <span id="bookmarks-dialog-title" class="note-sheet-heading">心に残した歌</span>
+          <span id="bookmarks-sheet-count" class="note-sheet-season"></span>
+        </div>
+        <button id="close-bookmarks-btn" class="note-close-btn" type="button" aria-label="栞一覧を閉じる">閉じる</button>
+      </div>
+      <p id="bookmarks-empty-msg" class="bookmark-empty">
+        まだ栞を挟んだ歌はありません。心に残った一首に「栞」を添えてみてください。
+      </p>
+      <ul id="bookmarks-list" class="bookmark-list"></ul>
+    </aside>
+
+    <!-- 静かなステータストースト（スクリーンリーダー対応 aria-live="polite"） -->
+    <div id="app-status-toast" class="status-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <script src="dist/bundle.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"description":"静夜の歌室 — 百人一首・夜半の書斎","devDependencies":{"esbuild":"^0.25.0"},"name":"seiya-no-utamuro","private":true,"scripts":{"assets":"python3 scripts/generate_assets.py","build":"esbuild src/main.ts --bundle --format=iife --minify --outfile=dist/bundle.js"},"version":"1.0.0"}
